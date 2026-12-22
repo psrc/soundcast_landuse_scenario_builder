@@ -216,6 +216,12 @@ def run(config, args):
         # Program will use taz_id & puma_id going forward
         taz_study_area.rename(columns={config.taz_id : 'taz_id'}, inplace = True)
 
+    # TAZ IDs may be stored as text in the GIS layer (e.g. '1' or '1.00000000'); they are compared to integer IDs below
+    taz_study_area['taz_id'] = pd.to_numeric(taz_study_area['taz_id']).astype('int64')
+    # Match the CRS used for parcels and PUMAs, otherwise the spatial joins silently return no rows
+    if taz_study_area.crs is not None:
+        taz_study_area = taz_study_area.to_crs(epsg=2285)
+
     # Load parcel data from Soundcast input as geoDataFrame object
     parcels_gdf = pd.read_csv(land_use_path/config.parcel_file, sep = ' ')
     parcels_gdf.columns= parcels_gdf.columns.str.lower()
